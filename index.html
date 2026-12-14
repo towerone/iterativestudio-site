@@ -12,6 +12,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Corinthia&family=Inter:wght@400;600&family=Sixtyfour&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css?v=0.3.23" />
   <style>
+    /* Tint only the map, underneath the existing gradients and content. */
+    .map-muted .hero-overlay{ background-color:rgba(255,255,255,.82); }
+    .map-muted :is(.hero-headline, .hero-live-label, .hero-live-caption, .hero-live-mode,
+      .hero-quote-text, .hero-quote-attribution, .flipper-caption, .hero-tagline,
+      .hero-card-bubble-label, .hero-card-bubble-text, .hero-footnote, .biomimicry-strip){
+      color:#192b3b;
+      text-shadow:none;
+    }
+    .map-muted .hero-cards .mini-card:not(:hover,.is-active,.is-preview){ color:#192b3b; }
+    .map-muted .pill.is-active{ background:#315e82; color:white; }
+    .map-color{
+      display:grid;
+      place-items:center;
+      width:44px;
+      height:44px;
+      margin:-4px;
+      padding:0;
+      border:0;
+      border-radius:50%;
+      background:transparent;
+      color:#25445d;
+      cursor:pointer;
+    }
+    .map-color::before{
+      content:"";
+      width:14px;
+      height:14px;
+      border:1px solid currentColor;
+      border-radius:50%;
+      background:linear-gradient(90deg,currentColor 50%,white 50%);
+      box-shadow:0 0 0 1px white;
+    }
+    .map-color[aria-pressed="true"]::before{ background:#4383ab; }
+    .map-color:focus-visible{ outline:2px solid #2869a3; box-shadow:0 0 0 4px white; }
+    @media (min-width:901px){
+      .hero-tagline{ padding-inline:184px; white-space:normal; }
+    }
+
     /* Biomimicry entry strip (home only) */
     .biomimicry-strip{
       display:flex;
@@ -120,7 +158,7 @@
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero map-muted">
       <div class="hero-bg" aria-hidden="true">
         <iframe
           id="heroMap" title="Earth weather and air quality map"
@@ -141,7 +179,7 @@
       <div class="container hero-inner">
         <div class="hero-main">
           <div class="hero-copy">
-            <h1 class="hero-headline" id="heroHeadline">Architecture, <span class="hero-headline-accent">under the AI influence</span></h1>
+            <h1 class="hero-headline" id="heroHeadline">Architecture.</h1>
 
             <div class="hero-live-feed" id="heroLiveFeed" aria-live="polite">
               <div class="hero-live-box">
@@ -261,6 +299,7 @@
               <button class="pill" type="button" data-map="currents" aria-label="Ocean currents">W</button>
               <button class="pill" type="button" data-map="wind" aria-label="Air wind">A</button>
               <button class="pill is-active" type="button" data-map="pm1" aria-label="Particulate PM2.5">P</button>
+              <button class="map-color" id="mapColor" type="button" aria-label="Full color map" aria-pressed="false"></button>
             </div>
           </div>
 
@@ -492,7 +531,7 @@ pm1: "https://earth.nullschool.net/#current/chem/surface/level/overlay=pm2.5/ort
 
 const i18n = {
 en: {
-heroHeadline: "Architecture, <span class=\"hero-headline-accent\">under the AI influence</span>",
+heroHeadline: "Architecture.",
 kicker: "Building AI for the Built Environment",
 title: "<span class=\"hero-title-lead\">Practical AI</span>-assisted tools for architectural workflows",
 c1t: "Computational Design",
@@ -583,7 +622,7 @@ flipperCaptions: [
 ]
 },
 zh: {
-heroHeadline: "建築，<span class=\"hero-headline-accent\">在 AI 的影響之下</span>",
+heroHeadline: "建築。",
 kicker: "為建築環境打造 AI",
 title: "<span class=\"hero-title-lead\">用 AI</span> 做出可重複的工具，支援建築工作流程。",
 c1t: "計算式設計",
@@ -945,13 +984,39 @@ if (reducedMotion.matches || document.hidden) return;
 flipperTimer = setInterval(nextFlipperPanel, FLIPPER_INTERVAL_MS);
 }
 
-const mapEl = document.getElementById("heroMap");
+const mapColor = document.getElementById("mapColor");
+const mapHero = mapColor.closest(".hero");
+const mapColorKey = "iterative.mapFullColor";
+let fullColor = false;
+try { fullColor = localStorage.getItem(mapColorKey) === "true"; } catch {}
+
+function renderMapColor(preview = false) {
+  mapHero.classList.toggle("map-muted", !fullColor && !preview);
+  mapColor.setAttribute("aria-pressed", String(fullColor));
+}
+
+mapColor.addEventListener("pointerenter", event => {
+  if (event.pointerType === "mouse") renderMapColor(true);
+});
+mapColor.addEventListener("pointerleave", () => renderMapColor());
+mapColor.addEventListener("click", () => {
+  fullColor = !fullColor;
+  renderMapColor();
+  try { localStorage.setItem(mapColorKey, String(fullColor)); } catch {}
+});
+renderMapColor();
+
 let currentMapKey = null;
 
 function setMap(key) {
 if (!MAPS[key]) return;
-const nextUrl = MAPS[key];
-if (mapEl.src !== nextUrl) mapEl.src = nextUrl;
+// The URLs differ only by fragment. Load each user selection in a fresh frame.
+if (currentMapKey !== null) {
+  const frame = document.getElementById("heroMap");
+  const nextFrame = frame.cloneNode(false);
+  nextFrame.src = MAPS[key];
+  frame.replaceWith(nextFrame);
+}
 currentMapKey = key;
 
 document.querySelectorAll("[data-map]").forEach(btn => {
@@ -1127,6 +1192,8 @@ updateCarouselSlides();
 updateFlipperCaptionText();
 syncCarouselMobileTap();
 
+mapColor.title = lang === "zh" ? "全彩地圖" : "Full color map";
+mapColor.setAttribute("aria-label", mapColor.title);
 heroFlipperEl.setAttribute("aria-label", lang === "zh" ? "下一個專案預覽" : "Next project preview");
 if (carouselPauseBtn) {
 carouselPauseBtn.setAttribute("aria-label", carouselPaused ? t.carouselPlay : t.carouselPause);
