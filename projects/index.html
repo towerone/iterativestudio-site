@@ -71,7 +71,12 @@
 
     /* Built portfolio cards with media */
     #built .grid-2{gap:16px}
+    #built .project-card:target{
+      outline:2px solid var(--text);
+      outline-offset:4px;
+    }
     #built .project-card{
+      scroll-margin-top:9rem;
       position:relative;
       padding:0 !important;
       overflow:hidden;
@@ -291,7 +296,7 @@
         </div>
 
         <div class="grid-2">
-          <div class="project-card">
+          <div class="project-card" id="calla-lily-school">
             <div class="project-media">
               <img src="/assets/carousel/ethiopia-school-render.jpg" alt="Calla Lily School classroom rendering" width="962" height="1024" loading="lazy" />
             </div>
@@ -302,7 +307,7 @@
             <div class="project-desc" id="b1d">A biomimicry-led school where the native calla lily sets the geometry of classrooms, roof, and circulation.</div>
           </div>
 
-          <div class="project-card">
+          <div class="project-card" id="north-fork-house">
             <div class="project-media">
               <img src="/assets/carousel/north-fork-house-render.jpg?v=3" alt="North Fork House cutaway rendering" width="1024" height="1024" loading="lazy" />
             </div>
@@ -313,7 +318,7 @@
             <div class="project-desc" id="b2d">Ranch house and pavilion options tested against real site, program, and greenbelt constraints.</div>
           </div>
 
-          <div class="project-card">
+          <div class="project-card" id="hsinta">
             <a class="project-card-hit" href="/projects/hsinta/" aria-label="Hsinta Eco Power Plant">Hsinta Eco Power Plant</a>
             <div class="project-media">
               <img src="/assets/carousel/hista-powerplant-render.jpg" alt="Hsinta Eco Power Plant exterior rendering" width="1024" height="1024" loading="lazy" />
@@ -325,7 +330,7 @@
             <div class="project-desc" id="b3d">A closed-loop power plant concept with roughly 1,000 roof panels driven as a single scripted system. Honorable Mention, international competition (2018).</div>
           </div>
 
-          <div class="project-card">
+          <div class="project-card" id="daheli-fude-temple">
             <div class="project-media">
               <img src="/assets/carousel/earth-god-temple-render.jpg" alt="Daheli Fude Temple rendering" width="1024" height="1024" loading="lazy" />
             </div>
@@ -336,7 +341,7 @@
             <div class="project-desc" id="b4d">Curved temple walls generated and rationalized through parametric control, with a full construction set from the model.</div>
           </div>
 
-          <div class="project-card">
+          <div class="project-card" id="my-museum">
             <div class="project-media">
               <img src="/assets/carousel/my-museum-render.jpg" alt="My Museum parametric facade rendering" width="1024" height="1024" loading="lazy" />
             </div>
@@ -347,7 +352,7 @@
             <div class="project-desc" id="b5d">An envelope of 2,000+ uniquely angled glass panels held as one legible, buildable parametric facade system.</div>
           </div>
 
-          <div class="project-card">
+          <div class="project-card" id="crouching-dragon">
             <div class="project-media">
               <img src="/assets/carousel/crouching-dragon-render.jpg" alt="Crouching Dragon bridge rendering" width="1024" height="1024" loading="lazy" />
             </div>

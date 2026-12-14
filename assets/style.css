@@ -1992,3 +1992,31 @@ h1{
   .header-link{ font-size:clamp(12px, 3vw, 14px); }
   .nav{ gap:8px; }
 }
+/* Keep navigation clear of the centered cutout as space narrows. */
+@media (max-width: 1100px){
+  .header-bar{ -webkit-mask-image:none; mask-image:none; }
+  .header-hole{ display:none; }
+  .header-inner{ grid-template-columns:auto minmax(0,1fr); }
+  .header-right{ min-width:0; }
+  .nav{ flex-wrap:wrap; justify-content:flex-end; gap:4px 12px; }
+  .nav .header-link{ display:flex; align-items:center; min-height:32px; }
+}
+
+@media (max-width: 760px){
+  .header-inner{ grid-template-columns:1fr; gap:2px; padding:6px 12px; }
+  .header-left{ padding-right:44px; }
+  .header-right{ width:100%; }
+  .nav{ justify-content:space-evenly; gap:0 10px; }
+  .nav .lang-toggle{ position:absolute; right:12px; top:7px; }
+  .hero-headline{ max-width:100%; white-space:normal; }
+}
+
+.site-header :focus-visible,
+.hero :focus-visible{
+  outline:3px solid currentColor;
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .flipper-panel, .flipper-caption{ transition:none; }
+}
